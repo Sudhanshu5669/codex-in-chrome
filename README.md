@@ -345,7 +345,7 @@ bin/         cli.mjs (what `npx codex-in-chrome` runs: server, install, check, u
 scripts/     install.mjs, build.mjs (bundle, plugin, store zip), make-icons.mjs, store-screenshots.mjs
 plugins/     codex-in-chrome/ – the Codex plugin (build output, committed on purpose)
 .agents/     plugins/marketplace.json – lets `codex plugin marketplace add` find the plugin
-docs/        PRIVACY.md, PUBLISHING.md (release runbook), store/ (Chrome Web Store listing + screenshots)
+docs/        HANDOFF.md (project state), PRIVACY.md, PUBLISHING.md (release runbook), store/ (Chrome Web Store listing + screenshots)
 tests/       harness.mjs, suite.mjs, codex-e2e.mjs, bench.mjs
 ```
 
