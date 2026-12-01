@@ -327,4 +327,4 @@ tests/       harness.mjs, suite.mjs, codex-e2e.mjs, bench.mjs
 
 ## License
 
-[MIT](LICENSE). Derived from agy-in-chrome (© 2026 SinghAbhinav04, also MIT); the copyright notice is kept as the license requires.
+[MIT](LICENSE). Derived from agy-in-chrome (© 2026 SinghAbhinav04 and Sudhanshu5669, also MIT); the copyright notice is kept as the license requires.
