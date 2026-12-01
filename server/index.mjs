@@ -46,8 +46,41 @@ const bridge = {
   pending: new Map(),
 };
 
+// Only this extension may talk to the bridge, not any chrome-extension:// origin:
+// another extension you have installed could otherwise drive your logged-in
+// Chrome. The first ID is the one pinned by the `key` in extension/manifest.json
+// (what load-unpacked and the test builds get). After the Chrome Web Store
+// assigns its own ID, add it here or set CODEX_PILOT_EXTENSION_IDS=<id>[,<id>].
+const PINNED_EXTENSION_IDS = ['akiibfcidjlkfgjggmhaeclgpneejlmk'];
+const ALLOWED_EXTENSION_IDS = new Set([
+  ...PINNED_EXTENSION_IDS,
+  ...String(process.env.CODEX_PILOT_EXTENSION_IDS || '')
+    .split(',')
+    .map(x => x.trim())
+    .filter(Boolean),
+]);
+
+const warnedIds = new Set();
+
+function allowedExtensionOrigin(origin) {
+  const m = /^chrome-extension:\/\/([a-p]{32})$/.exec(String(origin || ''));
+  if (m && !ALLOWED_EXTENSION_IDS.has(m[1]) && !warnedIds.has(m[1])) {
+    // The usual cause is an unpacked copy loaded before the ID was pinned. Say so once,
+    // on stderr (Codex keeps it in the MCP log) so "not connected" isn't a mystery.
+    warnedIds.add(m[1]);
+    console.error(
+      `[codex-in-chrome] refused a connection from extension ${m[1]}, which is not the pinned Codex in Chrome extension. ` +
+        'If it is yours (an older unpacked copy), remove it in chrome://extensions and load the extension folder again, ' +
+        `or allow it with CODEX_PILOT_EXTENSION_IDS=${m[1]}.`,
+    );
+  }
+  return Boolean(m && ALLOWED_EXTENSION_IDS.has(m[1]));
+}
+
+// HTTP callers are either other Codex sessions (no Origin header) or the
+// extension; a web page always carries a web Origin and is refused.
 function trustedOrigin(origin) {
-  return !origin || origin.startsWith('chrome-extension://');
+  return !origin || allowedExtensionOrigin(origin);
 }
 
 function startBridgeServer() {
@@ -102,7 +135,7 @@ function startBridgeServer() {
       server: httpServer,
       maxPayload: 64 * 1024 * 1024,
       // Only the extension may connect; a web page can't fake its Origin.
-      verifyClient: ({origin}) => String(origin || '').startsWith('chrome-extension://'),
+      verifyClient: ({origin}) => allowedExtensionOrigin(origin),
     });
     // Port already taken (another Codex window owns the bridge): the http error
     // handler below makes this process a client; the ws copy must not crash it.
@@ -327,14 +360,20 @@ function findChromeExecutable() {
 
 const SETUP_HINT = [
   'The Codex in Chrome extension is not connected from your Chrome.',
-  'Load it once: chrome://extensions -> Developer mode ON -> Load unpacked ->',
-  `  ${EXTENSION_DIR}`,
-  'Then call pilot_start again. No second browser is opened.',
+  'Install it once from the Chrome Web Store (search "Codex in Chrome"), or load the unpacked copy:',
+  fs.existsSync(EXTENSION_DIR)
+    ? `chrome://extensions -> Developer mode ON -> Load unpacked -> ${EXTENSION_DIR}`
+    : 'see https://github.com/Sudhanshu5669/codex-in-chrome#3-add-the-extension-to-chrome',
+  'Then click the extension icon and call pilot_start again. No second browser is opened.',
 ].join('\n');
 
 async function ensureFallbackBrowser({browserUrl, allowNewBrowser} = {}) {
   if (state.browser && state.browser.connected) return state.browser;
-  const puppeteer = (await import('puppeteer-core')).default;
+  const puppeteer = (
+    await import('puppeteer-core').catch(() => {
+      throw new Error('The separate-browser fallback needs puppeteer-core: run `npm i puppeteer-core` next to the server, or install the extension instead.');
+    })
+  ).default;
   if (browserUrl) {
     state.browser = await puppeteer.connect({browserURL: browserUrl, defaultViewport: null});
     state.mode = `connected (${browserUrl})`;
@@ -441,7 +480,7 @@ const INSTRUCTIONS = [
   'Drives the user\'s own Chrome in a dedicated "Codex" tab group (never their other tabs). Start with pilot_start, then pilot_open/pilot_search, pilot_snapshot (uids stay valid, use query= for a few matches), act with pilot_click/pilot_fill/pilot_press, and check with pilot_wait/pilot_read. Actions return a diff, not a new snapshot.',
   'Agent tabs stay behind the user\'s tabs; their mouse and keyboard are never used. Use stealth:true on anti-bot sites.',
   'Save tokens: snapshot:"none" when you do not need the diff, pilot_batch for known sequences, pilot_read find=..., screenshots go to files (inline:true only to look).',
-  'Record with pilot_record_start/pilot_record_stop. Downloads: click, then pilot_downloads wait=true. If the extension is not connected, tell the user to load the extension folder once via chrome://extensions.',
+  'Record with pilot_record_start/pilot_record_stop. Downloads: click, then pilot_downloads wait=true. If the extension is not connected, tell the user to install the Codex in Chrome extension once (Chrome Web Store, or load the extension folder via chrome://extensions) and click its icon.',
 ].join('\n');
 
 const server = new McpServer({name: 'codex-in-chrome', version: '1.0.0'}, {instructions: INSTRUCTIONS});

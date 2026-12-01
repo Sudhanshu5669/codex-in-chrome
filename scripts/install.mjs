@@ -2,6 +2,7 @@
 // Installs Codex in Chrome for OpenAI Codex (CLI, IDE extension and desktop app
 // all read the same ~/.codex/config.toml).
 //
+//   npx codex-in-chrome install              same thing, from the npm package (no clone needed)
 //   node scripts/install.mjs                 register the MCP server + the browsing skill
 //   node scripts/install.mjs --allow-tools   also pre-approve this server's tools (no prompt per browser step)
 //   node scripts/install.mjs --agents-md     also add the short rules block to ~/.codex/AGENTS.md
@@ -10,7 +11,9 @@
 //
 // What it touches, and nothing else:
 //   ~/.codex/config.toml                    one marked block: [mcp_servers.codex-in-chrome]
-//   ~/.agents/skills/codex-in-chrome        a link to skills/codex-in-chrome in this repo
+//   ~/.agents/skills/codex-in-chrome        a link to skills/codex-in-chrome (in this repo, or in the stable copy below)
+//   ~/.codex/codex-in-chrome/               npm-package mode only: a copy of the bundled server, extension and skill
+//                                           (stable paths that survive npx cache cleanups)
 //   ~/.codex/AGENTS.md                      one marked block (only with --agents-md)
 // CODEX_HOME is honoured. config.toml and AGENTS.md are backed up before the first change.
 import {spawnSync} from 'node:child_process';
@@ -25,8 +28,17 @@ const CONFIG = path.join(CODEX_HOME, 'config.toml');
 const AGENTS_MD = path.join(CODEX_HOME, 'AGENTS.md');
 const SKILLS_DIR = process.env.CODEX_SKILLS_DIR || path.join(os.homedir(), '.agents', 'skills');
 const SKILL_LINK = path.join(SKILLS_DIR, 'codex-in-chrome');
-const SKILL_SRC = path.join(ROOT, 'skills', 'codex-in-chrome');
+const read = file => (fs.existsSync(file) ? fs.readFileSync(file, 'utf8').replace(/^﻿/, '') : '');
 const SERVER = 'codex-in-chrome';
+// Two ways to run this file: from a git clone (server/ source present) or from the
+// npm package (only the bundled dist/server.mjs). The package copy goes to a stable folder.
+const FROM_REPO = fs.existsSync(path.join(ROOT, 'server', 'index.mjs'));
+const PKG = JSON.parse(read(path.join(ROOT, 'package.json')) || '{}');
+const INSTALL_DIR = path.join(CODEX_HOME, 'codex-in-chrome');
+const MANAGED_MARK = path.join(INSTALL_DIR, '.managed-by-codex-in-chrome');
+const SERVER_ENTRY = FROM_REPO ? path.join(ROOT, 'server', 'index.mjs') : path.join(INSTALL_DIR, 'server', 'index.mjs');
+const EXTENSION_PATH = FROM_REPO ? path.join(ROOT, 'extension') : path.join(INSTALL_DIR, 'extension');
+const SKILL_SRC = FROM_REPO ? path.join(ROOT, 'skills', 'codex-in-chrome') : path.join(INSTALL_DIR, 'skills', 'codex-in-chrome');
 const PORT = Number(process.env.CODEX_PILOT_PORT || 38955);
 const args = new Set(process.argv.slice(2));
 const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
@@ -37,7 +49,6 @@ const MD_BEGIN = '<!-- >>> codex-in-chrome (managed by scripts/install.mjs) >>> 
 const MD_END = '<!-- <<< codex-in-chrome <<< -->';
 
 const step = msg => console.log(`\n> ${msg}`);
-const read = file => (fs.existsSync(file) ? fs.readFileSync(file, 'utf8').replace(/^﻿/, '') : '');
 
 // Paths on Windows are full of backslashes: use a TOML literal string when
 // possible, and a (JSON-compatible) basic string otherwise.
@@ -78,7 +89,7 @@ function mcpBlock() {
   const lines = [
     `[mcp_servers.${SERVER}]`,
     `command = ${tomlString(process.execPath)}`,
-    `args = [${tomlString(path.join(ROOT, 'server', 'index.mjs'))}]`,
+    `args = [${tomlString(SERVER_ENTRY)}]`,
     'startup_timeout_sec = 30',
     // pilot_wait and screen recording can legitimately run longer than the 60 s default.
     'tool_timeout_sec = 180',
@@ -91,6 +102,21 @@ function mcpBlock() {
 
 function agentsBlock() {
   return read(path.join(ROOT, 'rules', 'AGENTS.md')).trim();
+}
+
+// npm-package mode: the files Codex runs and Chrome loads must outlive the npx cache, so copy them.
+function installPayload() {
+  const dist = path.join(ROOT, 'dist', 'server.mjs');
+  if (!fs.existsSync(dist)) {
+    console.error(`${dist} is missing. This package is incomplete; reinstall it (npx codex-in-chrome@latest install).`);
+    process.exit(1);
+  }
+  fs.rmSync(INSTALL_DIR, {recursive: true, force: true});
+  fs.mkdirSync(path.join(INSTALL_DIR, 'server'), {recursive: true});
+  fs.copyFileSync(dist, path.join(INSTALL_DIR, 'server', 'index.mjs'));
+  for (const d of ['extension', 'skills']) fs.cpSync(path.join(ROOT, d), path.join(INSTALL_DIR, d), {recursive: true});
+  fs.writeFileSync(MANAGED_MARK, `${PKG.version || ''}
+`);
 }
 
 function linkSkill() {
@@ -133,14 +159,15 @@ if (args.has('--check')) {
   line(major >= 18, `Node ${process.versions.node}`, 'Node 18 or newer is required');
   const cx = spawnSync('codex --version', {shell: true, encoding: 'utf8'});
   line(cx.status === 0, `codex CLI: ${(cx.stdout || '').trim() || 'not found'}`, 'Install Codex (npm i -g @openai/codex). The desktop app and IDE extension work without the CLI.');
-  line(fs.existsSync(path.join(ROOT, 'server', 'node_modules', '@modelcontextprotocol')), 'server dependencies installed', 'run: node scripts/install.mjs');
+  if (FROM_REPO) line(fs.existsSync(path.join(ROOT, 'server', 'node_modules', '@modelcontextprotocol')), 'server dependencies installed', 'run: node scripts/install.mjs');
+  else line(fs.existsSync(SERVER_ENTRY), `bundled server installed at ${SERVER_ENTRY}`, 'run: npx codex-in-chrome@latest install');
   const cfg = read(CONFIG);
   const registered = cfg.includes(TOML_BEGIN) || hasUnmanagedServer(cfg);
   line(registered, `registered in ${CONFIG}`, 'run: node scripts/install.mjs');
   if (registered) {
     const m = cfg.match(new RegExp(`\\[mcp_servers\\.${SERVER}\\][\\s\\S]*?args = \\[(.*)\\]`));
     const serverPath = m && m[1].replace(/^['"]|['"]$/g, '');
-    line(!serverPath || serverPath === path.join(ROOT, 'server', 'index.mjs') || fs.existsSync(serverPath), 'registered server path exists', 'the repo moved: re-run node scripts/install.mjs');
+    line(!serverPath || serverPath === SERVER_ENTRY || fs.existsSync(serverPath), 'registered server path exists', 'the files moved: re-run the installer');
     console.log(`      tool approval: ${/default_tools_approval_mode\s*=\s*"approve"/.test(cfg) ? 'pre-approved' : 'asks per tool (re-run with --allow-tools to pre-approve)'}`);
   }
   line(fs.existsSync(path.join(SKILL_LINK, 'SKILL.md')), `skill linked at ${SKILL_LINK}`, 'run: node scripts/install.mjs');
@@ -176,9 +203,13 @@ if (args.has('--uninstall')) {
     fs.unlinkSync(SKILL_LINK); // a link only points at this repo: never delete the repo
     step(`Removed ${SKILL_LINK}`);
   }
+  if (fs.existsSync(MANAGED_MARK)) {
+    fs.rmSync(INSTALL_DIR, {recursive: true, force: true}); // only the copy the installer made
+    step(`Removed ${INSTALL_DIR}`);
+  }
   console.log(`
 Done. Also remove the extension: chrome://extensions > Codex in Chrome > Remove, then restart Codex.
-This folder (${ROOT}) can now be deleted.
+${FROM_REPO ? `This folder (${ROOT}) can now be deleted.` : ''}
 `);
   process.exit(0);
 }
@@ -198,9 +229,14 @@ if (hasUnmanagedServer(cfg)) {
   process.exit(1);
 }
 
-step('Installing server dependencies');
-const r = spawnSync(`${npm} install --omit=dev --no-audit --no-fund`, {cwd: path.join(ROOT, 'server'), stdio: 'inherit', shell: true});
-if (r.status !== 0) process.exit(r.status ?? 1);
+if (FROM_REPO) {
+  step('Installing server dependencies');
+  const r = spawnSync(`${npm} install --omit=dev --no-audit --no-fund`, {cwd: path.join(ROOT, 'server'), stdio: 'inherit', shell: true});
+  if (r.status !== 0) process.exit(r.status ?? 1);
+} else {
+  step(`Copying the bundled server, extension and skill to ${INSTALL_DIR}`);
+  installPayload();
+}
 
 step(`Registering the MCP server in ${CONFIG}`);
 fs.mkdirSync(CODEX_HOME, {recursive: true});
@@ -222,8 +258,9 @@ console.log(`\nffmpeg: ${ff.status === 0 ? 'found (recordings saved as mp4)' : '
 
 console.log(`
 Done. Two one-time steps:
-  1. In Chrome open chrome://extensions, turn on Developer mode, click "Load unpacked" and pick:
-       ${path.join(ROOT, 'extension')}
+  1. Add the extension to Chrome: install "Codex in Chrome" from the Chrome Web Store (when listed), or
+     open chrome://extensions, turn on Developer mode, click "Load unpacked" and pick:
+       ${EXTENSION_PATH}
   2. Restart Codex (CLI session, IDE extension or desktop app) so it loads the new MCP server.
-The extension badge shows ON once Codex has connected. Verify any time with: node scripts/install.mjs --check
+The extension badge shows ON once Codex has connected. Verify any time with: ${FROM_REPO ? "node scripts/install.mjs --check" : "npx codex-in-chrome check"}
 `);

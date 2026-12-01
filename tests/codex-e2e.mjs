@@ -17,7 +17,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 
-import {REPO, setup} from './harness.mjs';
+import {REPO, SERVER_ENTRY, setup} from './harness.mjs';
 
 const BRIDGE_PORT = 38899; // harness default test port
 const WEB_PORT = 38880;
@@ -65,7 +65,7 @@ await t.tool('pilot_start', {}, {quiet: true});
 const toml = v => JSON.stringify(v);
 const overrides = [
   `mcp_servers.codex-in-chrome.command=${toml(process.execPath)}`,
-  `mcp_servers.codex-in-chrome.args=[${toml(path.join(REPO, 'server', 'index.mjs'))}]`,
+  `mcp_servers.codex-in-chrome.args=[${toml(SERVER_ENTRY)}]`,
   'mcp_servers.codex-in-chrome.startup_timeout_sec=30',
   'mcp_servers.codex-in-chrome.tool_timeout_sec=120',
   'mcp_servers.codex-in-chrome.default_tools_approval_mode="approve"',

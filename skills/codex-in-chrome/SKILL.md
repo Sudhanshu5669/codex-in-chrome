@@ -9,7 +9,7 @@ Drives the user's own Chrome inside a green `"Codex"` tab group through the `cod
 
 ## Setup check
 
-If a tool says the extension is not connected, ask the user to load the `extension` folder of this project once: `chrome://extensions` > Developer mode > Load unpacked, then click the extension icon and retry `pilot_start`. `node scripts/install.mjs --check` in the repo diagnoses the rest.
+If a tool says the extension is not connected, ask the user to install the Codex in Chrome extension once (Chrome Web Store, or `chrome://extensions` > Developer mode > Load unpacked on the `extension` folder), click its icon, and retry `pilot_start`. `npx codex-in-chrome check` diagnoses the rest; if its output or the server log says a connection was refused, the user has an older unpacked copy: remove it and load the folder again.
 
 ## Loop
 

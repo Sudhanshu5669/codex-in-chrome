@@ -2,3 +2,5 @@ node_modules/
 *.log
 *.bak
 .DS_Store
+/dist/
+*.tgz

@@ -47,22 +47,40 @@ It is a port of agy-in-chrome (the same browser engine, built for Antigravity) w
 
 ## Setup guide
 
-Setup takes about five minutes and is done once. It works on Windows, macOS and Linux.
+Two things get installed, once: the **Codex side** (an MCP server and a skill, registered with Codex) and the **Chrome extension**. Setup takes a couple of minutes. It works on Windows, macOS and Linux.
 
 ### 1. Check the requirements
 
 | You need | Check with | Get it |
 |---|---|---|
 | Node.js 18 or newer | `node -v` | [nodejs.org](https://nodejs.org) (LTS) |
-| Google Chrome (or another Chromium browser that loads unpacked extensions) | — | [google.com/chrome](https://www.google.com/chrome/) |
+| Google Chrome (or another Chromium browser) | — | [google.com/chrome](https://www.google.com/chrome/) |
 | OpenAI Codex (CLI, IDE extension or desktop app) | `codex --version` | `npm i -g @openai/codex` |
 | *Optional:* ffmpeg, for mp4/webm/gif recordings | `ffmpeg -version` | Windows: `winget install Gyan.FFmpeg` · macOS: `brew install ffmpeg` · Linux: `sudo apt install ffmpeg` |
 
 Without ffmpeg everything still works, but recordings are saved as `.avi`.
 
-### 2. Get the code and run the installer
+### 2. Install the Codex side
 
-Clone it somewhere permanent. Codex is configured to run the server from this folder, so don't delete or move it later (if you do, re-run the installer).
+Pick one. **Option A is the recommended one.**
+
+#### Option A: npm (one command, no clone)
+
+```bash
+npx codex-in-chrome install --allow-tools
+```
+
+This copies a self-contained server (no dependencies to install) to `~/.codex/codex-in-chrome/`, registers it with Codex and links the skill. It works for the CLI, the IDE extension and the desktop app.
+
+#### Option B: Codex plugin marketplace
+
+```bash
+codex plugin marketplace add Sudhanshu5669/codex-in-chrome
+```
+
+Then open `/plugins` in Codex (or the desktop app's Plugins directory) and install **Codex in Chrome**. This route needs Node on your PATH, doesn't set the longer tool timeout that `pilot_wait` and recordings want, and isn't available in the IDE extension, so Option A is better unless you prefer managing it from the plugin UI.
+
+#### Option C: from a clone (for development)
 
 ```bash
 git clone https://github.com/Sudhanshu5669/codex-in-chrome.git
@@ -70,24 +88,32 @@ cd codex-in-chrome
 node scripts/install.mjs --allow-tools
 ```
 
-What the installer does, and the only things it touches:
+Codex runs the server from this folder, so don't move or delete it later (if you do, re-run the installer).
+
+#### What the installer does, and the only things it touches
 
 | Step | Details |
 |---|---|
-| Server dependencies | Runs `npm install` in `server/` |
+| Server files | Option A copies the bundle, extension and skill to `~/.codex/codex-in-chrome/` (the folder is marked, and only a marked folder is ever removed). Option C runs `npm install` in `server/` and uses the clone in place |
 | MCP server | Adds one marked block, `[mcp_servers.codex-in-chrome]`, to `~/.codex/config.toml` (honours `CODEX_HOME`). It uses the absolute path of your `node`, a 30 s startup timeout and a 180 s tool timeout (Codex's default of 60 s is too short for long `pilot_wait` calls and recordings). `config.toml` is backed up once as `config.toml.codex-in-chrome.bak` |
-| Skill | Links `skills/codex-in-chrome` into `~/.agents/skills/codex-in-chrome`, which Codex scans for skills |
+| Skill | Links the `codex-in-chrome` skill into `~/.agents/skills/`, which Codex scans for skills |
 | `--allow-tools` | Sets `default_tools_approval_mode = "approve"` on this server only, so Codex doesn't ask before every browser step. Leave the flag out to approve each step. Other servers are unaffected |
 | `--agents-md` | Also adds a short, marked rules block to `~/.codex/AGENTS.md`. Optional: the skill and the server's built-in `instructions` already cover the same ground |
 
 The installer refuses to run if `config.toml` already has a `[mcp_servers.codex-in-chrome]` table it didn't write (a duplicate table would make `config.toml` invalid). Run `codex mcp remove codex-in-chrome` first in that case.
 
-### 3. Load the extension in Chrome
+### 3. Add the extension to Chrome
+
+**From the Chrome Web Store** (once it's listed): search for the extension and click **Add to Chrome**. The store listing and its review are covered in [docs/PUBLISHING.md](docs/PUBLISHING.md).
+
+**Unpacked** (works today, and is the fallback if you don't want the store):
 
 1. Open **`chrome://extensions`** in the Chrome you use every day.
 2. Turn on **Developer mode** (switch in the top-right corner).
-3. Click **Load unpacked** and select the **`extension`** folder inside the cloned repo. The installer prints the exact path.
+3. Click **Load unpacked** and select the extension folder that the installer printed (Option A: `~/.codex/codex-in-chrome/extension`; Option C: the `extension` folder of your clone).
 4. *Optional:* pin it via the puzzle-piece icon so you can see its badge.
+
+Only this extension is allowed to talk to the server: it is identified by its ID, which the manifest pins to `akiibfcidjlkfgjggmhaeclgpneejlmk` for unpacked installs. If you loaded an older unpacked copy of this extension before the ID was pinned, remove it and load the folder again; the server logs a one-line message explaining this when it refuses a connection.
 
 ### 4. Restart Codex and check the connection
 
@@ -104,27 +130,27 @@ The installer refuses to run if `config.toml` already has a `[mcp_servers.codex-
    - The extension badge shows **ON**.
    - Codex answers "Example Domain".
 
-Any time something looks off, run `node scripts/install.mjs --check`. It checks Node, the Codex CLI, the config entry, the skill link, the bridge and the extension connection, and says what to fix.
+Any time something looks off, run `npx codex-in-chrome check` (or `node scripts/install.mjs --check` from a clone). It checks Node, the Codex CLI, the config entry, the skill link, the bridge and the extension connection, and says what to fix.
 
 The badge shows **…** while Codex isn't running; that's normal. Chrome also shows a bar saying *"Codex in Chrome" started debugging this browser* while agent tabs are open. It comes from Chrome itself and can't be hidden.
 
 ### Updating
 
 ```bash
-cd codex-in-chrome
-git pull
-node scripts/install.mjs --allow-tools
+npx codex-in-chrome@latest install --allow-tools     # Option A
+# or, from a clone:  git pull && node scripts/install.mjs --allow-tools
 ```
 
-Then click the **reload** icon on the Codex in Chrome card in `chrome://extensions` and restart Codex.
+Then restart Codex. Unpacked extensions also need the **reload** icon on their card in `chrome://extensions`; store installs update themselves.
 
 ### Uninstalling
 
 ```bash
-node scripts/install.mjs --uninstall
+npx codex-in-chrome uninstall                  # or: node scripts/install.mjs --uninstall
+codex plugin remove codex-in-chrome@codex-in-chrome   # only if you used Option B
 ```
 
-This removes the managed block from `config.toml` (and from `AGENTS.md` if you added it) and the skill link. Then remove the extension in `chrome://extensions` and delete the folder.
+This removes the managed block from `config.toml` (and from `AGENTS.md` if you added it), the skill link and the copy in `~/.codex/codex-in-chrome/`. Then remove the extension in `chrome://extensions` and, for Option C, delete the clone.
 
 ## Using it
 
@@ -259,10 +285,11 @@ Codex-side settings worth knowing (all under `[mcp_servers.codex-in-chrome]`): `
 
 | Symptom | Fix |
 |---|---|
-| Badge shows **…** / "extension is not connected" | Start or restart Codex. Click the extension icon to retry right away (it backs off up to 15 s while Codex is closed). Run `node scripts/install.mjs --check` |
-| `codex mcp list` doesn't show `codex-in-chrome` | Re-run `node scripts/install.mjs`. If `CODEX_HOME` is set for Codex, it must be set the same way for the installer |
-| Codex starts but says the server failed to start | The repo was moved or Node changed. Re-run `node scripts/install.mjs` (it rewrites the absolute paths) |
-| Codex asks permission for every browser step, or declines in `codex exec` | Re-run `node scripts/install.mjs --allow-tools` |
+| Badge shows **…** / "extension is not connected" | Start or restart Codex. Click the extension icon to retry right away (it backs off up to 15 s while Codex is closed). Run `npx codex-in-chrome check` |
+| Server log says *refused a connection from extension ...* | An older unpacked copy with a different ID is loaded. Remove it in `chrome://extensions` and load the extension folder again (or allow that ID with `CODEX_PILOT_EXTENSION_IDS`) |
+| `codex mcp list` doesn't show `codex-in-chrome` | Re-run the installer. If `CODEX_HOME` is set for Codex, it must be set the same way for the installer |
+| Codex starts but says the server failed to start | The files moved or Node changed. Re-run the installer (it rewrites the absolute paths) |
+| Codex asks permission for every browser step, or declines in `codex exec` | Re-run the installer with `--allow-tools` |
 | A tool call times out after 60 s | The config doesn't have the installer's `tool_timeout_sec = 180`. Re-run the installer, or raise it by hand |
 | A bar saying *"Codex in Chrome" started debugging this browser* | Chrome shows it whenever an extension uses `chrome.debugger`, and extensions can't hide it. It goes away when the agent tabs close |
 | Clicks or typing fail on one tab | DevTools is open on that agent tab. Close DevTools; only one debugger can attach |
@@ -273,17 +300,18 @@ Codex-side settings worth knowing (all under `[mcp_servers.codex-in-chrome]`): `
 ## Security and privacy
 
 - **Everything stays on your machine.** The server listens only on `127.0.0.1`. There is no telemetry and no cloud service.
-- **Web pages can't use the bridge.** Only a `chrome-extension://` origin may open the WebSocket. HTTP calls that carry a web origin are rejected, and `/rpc` only accepts JSON, so a site can't drive your browser with a cross-site request. The test suite checks this from a real page.
+- **Web pages and other extensions can't use the bridge.** Only this extension's pinned ID may open the WebSocket (`PINNED_EXTENSION_IDS` in `server/index.mjs`; add more with `CODEX_PILOT_EXTENSION_IDS`). HTTP calls that carry a web origin are rejected, and `/rpc` only accepts JSON, so a site can't drive your browser with a cross-site request. The test suite checks this from a real page.
 - **Scope.** Codex only acts on tabs in its own group. The extension needs `<all_urls>` and `debugger` to work on any site in those tabs, `tabs`/`tabGroups` to manage the group, and `downloads` to report saved paths.
 - **Tool approvals.** `--allow-tools` pre-approves every tool of this one server. With it, Codex can drive any site in the Codex tab group using your logins without asking. Skip the flag if you'd rather approve each step.
 - **Not changed for you:** camera, microphone, location and notification permissions. Granting them would apply to your whole browser, not just agent tabs.
-- Anything Codex reads goes to the model you run Codex with, so the usual care applies with sensitive pages.
+- Anything Codex reads goes to the model you run Codex with, so the usual care applies with sensitive pages. The full policy for the extension is in [docs/PRIVACY.md](docs/PRIVACY.md).
 
 ## Development and tests
 
 ```bash
 cd server
-npm test               # 60 checks against local test pages (no internet needed)
+npm test               # 63 checks against local test pages (no internet needed)
+BUNDLE=1 npm test      # the same checks against dist/server.mjs, the file that ships (npm run build first)
 npm run test:codex     # end to end: the real Codex CLI fills and submits a form
 npm run bench          # speed and token cost on news.ycombinator.com
 REAL=1 npm test        # same suite in your own Chrome (quit Codex first)
@@ -312,7 +340,12 @@ extension/   manifest, background.js (bridge, tabs, CDP), dom.js (deep DOM helpe
 server/      index.mjs (MCP tools, bridge server), recorder.mjs (frames → video)
 rules/       AGENTS.md – rules block the installer can add to ~/.codex/AGENTS.md
 skills/      codex-in-chrome/SKILL.md – the browsing skill
-scripts/     install.mjs (install, --check, --uninstall)
+dist/        server.mjs – single-file server bundle (git-ignored build output)
+bin/         cli.mjs (what `npx codex-in-chrome` runs: server, install, check, uninstall)
+scripts/     install.mjs, build.mjs (bundle, plugin, store zip), make-icons.mjs, store-screenshots.mjs
+plugins/     codex-in-chrome/ – the Codex plugin (build output, committed on purpose)
+.agents/     plugins/marketplace.json – lets `codex plugin marketplace add` find the plugin
+docs/        PRIVACY.md, PUBLISHING.md (release runbook), store/ (Chrome Web Store listing + screenshots)
 tests/       harness.mjs, suite.mjs, codex-e2e.mjs, bench.mjs
 ```
 

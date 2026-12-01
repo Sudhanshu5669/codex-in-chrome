@@ -1,0 +1,38 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "codex-in-chrome",
+  "version": "1.0.0",
+  "description": "Let OpenAI Codex work in your own Chrome, in its own tab group: an MCP server plus a Chrome extension with 25 browser tools.",
+  "author": {
+    "name": "Sudhanshu5669",
+    "url": "https://github.com/Sudhanshu5669"
+  },
+  "homepage": "https://github.com/Sudhanshu5669/codex-in-chrome#readme",
+  "repository": "https://github.com/Sudhanshu5669/codex-in-chrome",
+  "license": "MIT",
+  "keywords": [
+    "codex",
+    "openai",
+    "mcp",
+    "chrome",
+    "browser-automation",
+    "chrome-extension"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Codex in Chrome",
+        "shortDescription": "Browse, fill forms and record in your own Chrome",
+        "longDescription": "Lets Codex work inside your own Chrome in a dedicated tab group, using your logins: search, click, type, upload, read pages, debug, take screenshots and record video. Needs the Codex in Chrome browser extension.",
+        "developerName": "Sudhanshu5669",
+        "category": "Productivity",
+        "capabilities": [
+          "Read",
+          "Write"
+        ],
+        "composerIcon": "./assets/icon.png",
+        "logo": "./assets/logo.png"
+      }
+    }
+  }
+}

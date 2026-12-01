@@ -3,8 +3,21 @@
 // Uses a throwaway Chrome profile off-screen; your own Chrome is untouched.
 import fs from 'node:fs';
 import http from 'node:http';
+import {createRequire} from 'node:module';
 import path from 'node:path';
-import {REAL, setup} from './harness.mjs';
+import {REAL, REPO, SERVER_ENTRY, setup} from './harness.mjs';
+
+const {WebSocket: WS} = createRequire(path.join(REPO, 'server', 'package.json'))('ws');
+const wsOutcome = (port, origin) =>
+  new Promise(resolve => {
+    const w = new WS(`ws://127.0.0.1:${port}`, {headers: {origin}});
+    w.on('open', () => {
+      w.close();
+      resolve('open');
+    });
+    w.on('error', () => resolve('refused'));
+    setTimeout(() => resolve('timeout'), 3000);
+  });
 
 const WEB = 38890;
 const PAY = 38891; // second port = a cross-origin iframe
@@ -275,6 +288,17 @@ try {
     req.end(JSON.stringify({method: 'listTabs', params: {}}));
   });
   check('bridge rejects web origins', status === 403, String(status));
+  // Another installed extension is not a web page, but it must not get in either.
+  const otherExt = 'chrome-extension://' + 'a'.repeat(32);
+  check('bridge refuses a different extension (ws)', (await wsOutcome(t.port, otherExt)) === 'refused');
+  const httpOther = await new Promise(resolve => {
+    const req = http.request({host: '127.0.0.1', port: t.port, path: '/rpc', method: 'POST', headers: {origin: otherExt, 'content-type': 'application/json'}}, res => resolve(res.statusCode));
+    req.on('error', () => resolve('error'));
+    req.end(JSON.stringify({method: 'listTabs', params: {}}));
+  });
+  check('bridge refuses a different extension (http)', httpOther === 403, String(httpOther));
+  const live = await tool('pilot_tabs', {}, {quiet: true});
+  check('real extension is connected under the pinned id', !live.error && !/not connected/.test(live.txt), live.txt.slice(0, 80));
   const wsState = await ev(
     `await new Promise(r => { const w = new WebSocket('ws://127.0.0.1:${t.port}'); w.onopen = () => r('open'); w.onerror = () => r('refused'); setTimeout(() => r('timeout'), 3000); })`,
   );
@@ -305,7 +329,7 @@ try {
   // --- the Codex window that owns the bridge closes: the other one takes over
   await step('exit with Codex', async () => {
     const {spawn} = await import('node:child_process');
-    const p = spawn(process.execPath, [path.join(import.meta.dirname, '..', 'server', 'index.mjs')], {
+    const p = spawn(process.execPath, [SERVER_ENTRY], {
       env: {...process.env, CODEX_PILOT_PORT: '38897'},
       stdio: ['pipe', 'ignore', 'ignore'],
     });

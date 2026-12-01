@@ -32,6 +32,11 @@ function findChrome() {
 // group; close Codex first so the test server can own the port.
 export const REAL = process.env.REAL === '1';
 
+// BUNDLE=1 runs everything against dist/server.mjs (the single file that ships to npm and the
+// Codex plugin) instead of server/index.mjs. Build it first: node scripts/build.mjs.
+export const SERVER_ENTRY =
+  process.env.BUNDLE === '1' ? path.join(REPO, 'dist', 'server.mjs') : path.join(REPO, 'server', 'index.mjs');
+
 export async function setup({port = 38899, name = 'test', visible = false} = {}) {
   if (REAL) port = Number(process.env.CODEX_PILOT_PORT || 38955);
   const work = path.join(os.tmpdir(), 'codex-in-chrome-tests', name);
@@ -51,7 +56,7 @@ export async function setup({port = 38899, name = 'test', visible = false} = {})
 
   const servers = [];
   function spawnServer() {
-    const srv = spawn(process.execPath, [path.join(REPO, 'server', 'index.mjs')], {
+    const srv = spawn(process.execPath, [SERVER_ENTRY], {
       env: {...process.env, CODEX_PILOT_PORT: String(port), CODEX_PILOT_OUTPUT_DIR: outDir},
       stdio: ['pipe', 'pipe', 'inherit'],
     });
