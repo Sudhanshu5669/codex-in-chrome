@@ -1,0 +1,19 @@
+{
+  "name": "codex-in-chrome-server",
+  "version": "1.0.0",
+  "description": "MCP server for Codex in Chrome: WebSocket bridge to the Chrome extension, background tab recording, screenshots and token-lean page snapshots.",
+  "type": "module",
+  "main": "./index.mjs",
+  "scripts": {
+    "test": "node ../tests/suite.mjs",
+    "test:codex": "node ../tests/codex-e2e.mjs",
+    "bench": "node ../tests/bench.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "^2.4.0",
+    "puppeteer-core": "^25.0.0",
+    "ws": "^8.18.0",
+    "zod": "^4.0.0"
+  },
+  "license": "MIT"
+}
