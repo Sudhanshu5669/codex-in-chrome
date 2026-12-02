@@ -14,8 +14,69 @@ Agent tabs stay **behind your tabs**. Clicks and keystrokes go into the agent's 
 
 It is a port of agy-in-chrome (the same browser engine, built for Antigravity) with Codex-native setup: a `config.toml` MCP entry, a Codex skill, server `instructions`, and Codex tool approvals. Because it uses a different port (`38955`), tab group and attribute names, both can be installed in the same Chrome at once.
 
+## Quick start
+
+New to Codex in Chrome? These four steps are all you need.
+
+### 1. Install what you need
+
+- [Node.js](https://nodejs.org) 18 or newer (the LTS version)
+- [Google Chrome](https://www.google.com/chrome/)
+- OpenAI Codex. If you don't have it, run this, then run `codex` once and sign in:
+
+  ```bash
+  npm i -g @openai/codex
+  ```
+
+### 2. Connect it to Codex
+
+In a terminal, run:
+
+```bash
+npx codex-in-chrome install --allow-tools
+```
+
+At the end it prints the **folder path** of the Chrome extension. Copy it. It is usually:
+
+| System | Extension folder |
+|---|---|
+| Windows | `C:\Users\<your name>\.codex\codex-in-chrome\extension` |
+| macOS | `/Users/<your name>/.codex/codex-in-chrome/extension` |
+| Linux | `/home/<your name>/.codex/codex-in-chrome/extension` |
+
+`--allow-tools` means Codex can click and type on websites, including ones you're logged into, without asking each time. Leave it off to approve each step.
+
+### 3. Add the extension to Chrome (manual, one time)
+
+1. Type `chrome://extensions` in the address bar and press Enter.
+2. Turn on **Developer mode** (top right).
+3. Click **Load unpacked**.
+4. Paste the folder path into the file window and select that folder. On a Mac, press **Cmd+Shift+G** to paste a path, because `.codex` is hidden.
+
+Keep that folder where it is: Chrome loads the extension from it.
+
+### 4. Try it
+
+Close and reopen Codex, then type:
+
+```text
+open example.com in chrome and tell me the heading
+```
+
+A green **Codex** tab group appears in Chrome and Codex answers "Example Domain". Your current tab stays in front.
+
+### Good to know
+
+- Codex only works in tabs inside its own **Codex** group.
+- Chrome shows a *"started debugging this browser"* bar while it works. That's expected.
+- What Codex reads on a page is sent to OpenAI, like anything else you give Codex.
+- Videos are saved as `.avi` unless you also install [ffmpeg](https://ffmpeg.org/download.html).
+- If something goes wrong, run `npx codex-in-chrome check`. It says what's broken and how to fix it.
+- To [update](#updating) or [remove](#uninstalling) it, see below.
+
 ## Contents
 
+- [Quick start](#quick-start)
 - [Highlights](#highlights)
 - [Setup guide](#setup-guide)
 - [Using it](#using-it)
@@ -47,7 +108,7 @@ It is a port of agy-in-chrome (the same browser engine, built for Antigravity) w
 
 ## Setup guide
 
-Two things get installed, once: the **Codex side** (an MCP server and a skill, registered with Codex) and the **Chrome extension**. Setup takes a couple of minutes. It works on Windows, macOS and Linux.
+The detailed version of the quick start, with every install option. Two things get installed, once: the **Codex side** (an MCP server and a skill, registered with Codex) and the **Chrome extension**. It is built for Windows, macOS and Linux; so far it has been tested on Windows.
 
 ### 1. Check the requirements
 
@@ -104,9 +165,7 @@ The installer refuses to run if `config.toml` already has a `[mcp_servers.codex-
 
 ### 3. Add the extension to Chrome
 
-**From the Chrome Web Store** (once it's listed): search for the extension and click **Add to Chrome**. The store listing and its review are covered in [docs/PUBLISHING.md](docs/PUBLISHING.md).
-
-**Unpacked** (works today, and is the fallback if you don't want the store):
+The extension isn't in the Chrome Web Store yet, so load it manually (unpacked):
 
 1. Open **`chrome://extensions`** in the Chrome you use every day.
 2. Turn on **Developer mode** (switch in the top-right corner).
