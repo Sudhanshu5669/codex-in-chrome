@@ -33,9 +33,9 @@ npm login
 npm publish
 ```
 
-Publishing needs two-factor authentication on the npm account. The 1.0.0 publish was staged: the registry showed only a `0.0.0-stage` placeholder until it was approved under **Staged Packages** in the npmjs.com account settings. npm recommends `npm stage publish` followed by that approval for later releases (`npm stage` needs npm 11.15.0 and Node 22.14.0 or later).
+Publishing needs two-factor authentication on the npm account. A new version doesn't show up at once: npm answers the upload with HTTP 202, and 1.0.0 took about 2 minutes and 1.0.1 about 5 to appear, with no manual approval by the maintainer. Wait before publishing again.
 
-`prepack` rebuilds the bundle automatically. The package has no runtime dependencies. After publishing (and approving), check from a clean directory:
+`prepack` rebuilds the bundle automatically. The package has no runtime dependencies. Once the new version appears, check from a clean directory:
 
 ```bash
 npx codex-in-chrome@latest --version

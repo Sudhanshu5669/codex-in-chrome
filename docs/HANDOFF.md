@@ -17,7 +17,7 @@ Codex --stdio MCP--> server/index.mjs --ws 127.0.0.1:38955--> extension/backgrou
 | Source server + extension | Done. 66/66 checks pass (`npm test`) |
 | Shipped bundle `dist/server.mjs` | Done. 66/66 pass (`BUNDLE=1 npm test`) |
 | Real Codex CLI end to end | Passes (`npm run test:codex`, 7/7), against both source and bundle |
-| npm package (`npx codex-in-chrome ...`) | **Published**: 1.0.0 on 2026-12-02. 1.0.1 fixes date and time inputs; `npm view codex-in-chrome version` shows what is live. For 1.0.0, a clean install from the registry passes `check` and the installed server lists 25 tools (Windows only). The maintainer confirmed "open example.com" works from real Codex in their own Chrome |
+| npm package (`npx codex-in-chrome ...`) | **Published**: 1.0.1 on 2026-12-02 (fixes date and time inputs). A clean install from the registry passes `check` (Windows only). With 1.0.0, the maintainer confirmed "open example.com" works from real Codex in their own Chrome |
 | Codex plugin (`plugins/codex-in-chrome/`) | Installs from the public GitHub repo via `codex plugin marketplace add` + `codex plugin add`. The plugin's server starts from Codex's cache with 25 tools. **Not driven by a model** (no login in the scratch Codex home) |
 | Chrome Web Store | Assets ready (`docs/store/`). **Not submitted**: developer account pending. Users load the extension unpacked until then |
 
