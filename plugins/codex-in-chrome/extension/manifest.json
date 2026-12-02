@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Codex in Chrome",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Lets OpenAI Codex work in your own Chrome inside its own tab group: visible cursor, forms, uploads, background tab recording and screenshots.",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEApXYVdwhn7G7jMMDrr5TuNWgZfFF9Y74gvlNqa2qNaF6Qcp2H8ZY30TNXT1JrKAu48WrH6c6F/WqZOLjL5BI9Wqw2VCVa49flmnBCOO/yI8nj26Y1z0imtj4Nsoam7b+FrEazBGi/pUP5BVj0tbEFftAIr24sucudpeiR633smE5cv0sZ+7V/O0wbSAWy/z1p6h03acHCmTpdOzxnd9sMqfzkvUUakyOKdTLFa7/uvywevoii6GS+MWJbw7bywDXUiKuptJVae/ZnXETA2EOG9DPmQ6XpL1DSXdd1fdvWTarFr3e8+mt6KamZypr1Cq6KqgE96FSFKCPfEUY9a5ervQIDAQAB",
   "icons": {

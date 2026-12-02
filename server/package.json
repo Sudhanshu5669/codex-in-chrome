@@ -1,6 +1,6 @@
 {
   "name": "codex-in-chrome-server",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "MCP server for Codex in Chrome: WebSocket bridge to the Chrome extension, background tab recording, screenshots and token-lean page snapshots.",
   "type": "module",
   "main": "./index.mjs",

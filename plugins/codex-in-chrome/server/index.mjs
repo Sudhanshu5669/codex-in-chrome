@@ -38888,7 +38888,7 @@ var INSTRUCTIONS = [
   'Save tokens: snapshot:"none" when you do not need the diff, pilot_batch for known sequences, pilot_read find=..., screenshots go to files (inline:true only to look).',
   "Record with pilot_record_start/pilot_record_stop. Downloads: click, then pilot_downloads wait=true. If the extension is not connected, tell the user to install the Codex in Chrome extension once (Chrome Web Store, or load the extension folder via chrome://extensions) and click its icon."
 ].join("\n");
-var server = new McpServer({ name: "codex-in-chrome", version: "1.0.0" }, { instructions: INSTRUCTIONS });
+var server = new McpServer({ name: "codex-in-chrome", version: "1.0.1" }, { instructions: INSTRUCTIONS });
 server.registerTool(
   "pilot_start",
   {

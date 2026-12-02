@@ -99,5 +99,5 @@ Reviewers can't use the extension without the companion, so give them this in th
 ```
 The extension is the browser half of a two-part tool; it connects to a companion program that the user installs with `npx codex-in-chrome install` (Node 18+; source: https://github.com/Sudhanshu5669/codex-in-chrome). Without the companion the extension is idle and its badge shows "...".
 
-To verify: install Node.js, run `npx codex-in-chrome install --allow-tools`, then in the repository run `node tests/suite.mjs` from the server folder, which starts a throwaway Chrome profile, loads this extension and exercises it against local pages (63 checks). Screenshots in the listing were produced the same way.
+To verify: install Node.js, run `npx codex-in-chrome install --allow-tools`, then in the repository run `node tests/suite.mjs` from the server folder, which starts a throwaway Chrome profile, loads this extension and exercises it against local pages (66 checks). Screenshots in the listing were produced the same way.
 ```

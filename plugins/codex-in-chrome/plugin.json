@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "codex-in-chrome",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Let OpenAI Codex work in your own Chrome, in its own tab group: an MCP server plus a Chrome extension with 25 browser tools.",
   "author": {
     "name": "Sudhanshu5669",

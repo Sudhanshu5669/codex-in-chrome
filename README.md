@@ -369,7 +369,7 @@ Codex-side settings worth knowing (all under `[mcp_servers.codex-in-chrome]`): `
 
 ```bash
 cd server
-npm test               # 63 checks against local test pages (no internet needed)
+npm test               # 66 checks against local test pages (no internet needed)
 BUNDLE=1 npm test      # the same checks against dist/server.mjs, the file that ships (npm run build first)
 npm run test:codex     # end to end: the real Codex CLI fills and submits a form
 npm run bench          # speed and token cost on news.ycombinator.com

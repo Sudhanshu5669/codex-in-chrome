@@ -789,7 +789,9 @@ const LOCATE_FN = async (u, sel, txt, px, py, lbl, doClickAnim, attrName, forInp
           ? 'select'
           : (tag === 'input' && /^(checkbox|radio)$/i.test(type)) || /^(checkbox|radio|switch|menuitemcheckbox)$/.test(role)
             ? 'check'
-            : tag === 'textarea' || (tag === 'input' && !/^(button|submit|reset|image|file|range|color)$/i.test(type))
+            : tag === 'input' && /^(date|time|datetime-local|month|week)$/.test(type)
+              ? 'picker'
+              : tag === 'textarea' || (tag === 'input' && !/^(button|submit|reset|image|file|range|color)$/i.test(type))
               ? 'text'
               : el.isContentEditable
                 ? 'editable'
@@ -1770,6 +1772,31 @@ async function dispatchCommand(method, params) {
           else await ex(() => window.__codexDom.one('[data-codex-target="1"]')?.click());
         }
         note = want ? ' (checked)' : ' (unchecked)';
+      } else if (kind === 'picker') {
+        // Date and time inputs are edited segment by segment in the browser's locale
+        // order, so typed characters land in the wrong parts. Set the value in every mode.
+        const r = await ex(val => {
+            const el = window.__codexDom.one('[data-codex-target="1"]');
+            if (!el) return {ok: false};
+            el.focus();
+            const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+            const before = el.value;
+            set.call(el, val);
+            // Chrome blanks a value it can't parse.
+            if (val && !el.value) {
+              set.call(el, before);
+              return {ok: false};
+            }
+            el.dispatchEvent(new Event('input', {bubbles: true}));
+            el.dispatchEvent(new Event('change', {bubbles: true}));
+            return {ok: !val || Boolean(el.value)};
+          },
+          [value],
+        );
+        if (!r.ok) {
+          const format = {date: 'YYYY-MM-DD', time: 'HH:MM', 'datetime-local': 'YYYY-MM-DDTHH:MM', month: 'YYYY-MM', week: 'YYYY-Www'}[loc.type];
+          throw new Error(`The ${loc.type} field did not accept "${value}". Use ${format}.`);
+        }
       } else if (kind === 'text' && !typeIt) {
         const ok = await ex((val, shouldClear) => {
             const el = window.__codexDom.one('[data-codex-target="1"]');
@@ -1790,7 +1817,7 @@ async function dispatchCommand(method, params) {
         if (!ok) typeIt = true;
       }
 
-      if (typeIt && kind !== 'select' && kind !== 'check') {
+      if (typeIt && kind !== 'select' && kind !== 'check' && kind !== 'picker') {
         if (!hasDbg) throw new Error('Typing needs the debugger (close DevTools on this tab).');
         if (loc) {
           await mouseClick(tab.tabId, loc.rect.cx, loc.rect.cy, {stealth: isStealth});

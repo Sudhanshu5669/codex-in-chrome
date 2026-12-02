@@ -1,6 +1,6 @@
 {
   "name": "codex-in-chrome",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Let OpenAI Codex work in your own Chrome, in its own tab group: an MCP server plus a Chrome extension with 25 browser tools.",
   "type": "module",
   "bin": {
@@ -27,7 +27,14 @@
     "test:codex": "npm --prefix server run test:codex",
     "prepack": "node scripts/build.mjs"
   },
-  "keywords": ["codex", "openai", "mcp", "chrome", "browser-automation", "chrome-extension"],
+  "keywords": [
+    "codex",
+    "openai",
+    "mcp",
+    "chrome",
+    "browser-automation",
+    "chrome-extension"
+  ],
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Sudhanshu5669/codex-in-chrome.git"

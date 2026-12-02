@@ -43,6 +43,8 @@ const PAGE = `<!doctype html><html><head><title>Gap test</title>
 <div id="dz" aria-label="Drop files">Files here</div>
 <a href="/report.txt" download>Download report</a> <a href="/app" id="go">Go to app</a>
 <div id="late"></div>
+<input type="date" id="day" aria-label="Trip day"><input type="time" id="clock" aria-label="Trip time">
+<input type="datetime-local" id="moment" aria-label="Trip moment"><input type="month" id="mon" aria-label="Trip month"><input type="week" id="wk" aria-label="Trip week">
 <script>
 customElements.define('x-shop', class extends HTMLElement { constructor(){ super(); const sr = this.attachShadow({mode:'closed'});
   sr.innerHTML = '<button id="sb">Shadow Buy</button>'; sr.getElementById('sb').onclick = () => { document.body.dataset.shadow = 'clicked'; }; } });
@@ -271,6 +273,36 @@ try {
     await tool('pilot_click', {selector: '#dbl', clicks: 1, stealth: true, snapshot: 'none'});
     const clickElapsed = Date.now() - tClick0;
     check('stealth click has human dwell time', clickElapsed >= 80, `${clickElapsed}ms`);
+  });
+
+  // --- date and time inputs must get the exact value, however the rest is typed
+  const PICKERS = [
+    ['day', '2027-03-14'],
+    ['clock', '18:45'],
+    ['moment', '2027-03-14T18:45'],
+    ['mon', '2027-03'],
+    ['wk', '2027-W11'],
+  ];
+  for (const [mode, stealth] of [['stealth', true], ['default', false]]) {
+    await step(`date and time inputs (${mode})`, async () => {
+      await tool('pilot_start', {stealth});
+      await ev("document.querySelectorAll('#day,#clock,#moment,#mon,#wk').forEach(e => { e.value = ''; }); 1");
+      const wrong = [];
+      for (const [id, value] of PICKERS) {
+        await tool('pilot_fill', {selector: `#${id}`, value, snapshot: 'none'});
+        const got = await ev(`document.getElementById('${id}').value`);
+        if (got !== value) wrong.push(`${id}=${got}`);
+      }
+      check(`date and time inputs filled (${mode})`, !wrong.length, wrong.join(' '));
+    });
+  }
+  await step('badly formatted date', async () => {
+    const bad = await tool('pilot_fill', {selector: '#day', value: '14/03/2027', snapshot: 'none'});
+    check(
+      'badly formatted date is refused and the field kept',
+      bad.error && /YYYY-MM-DD/.test(bad.txt) && (await ev("document.getElementById('day').value")) === '2027-03-14',
+      bad.txt.slice(0, 120),
+    );
   });
 
   // --- a web page must not be able to drive the bridge

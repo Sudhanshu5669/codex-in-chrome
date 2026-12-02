@@ -18,8 +18,8 @@ A user needs two things: the **extension** (store, or load-unpacked until the li
 npm install                       # root dev tools (esbuild, fflate)
 npm --prefix server install       # server deps for the tests
 npm run build                     # dist/server.mjs + plugins/codex-in-chrome/
-npm test                          # 63 checks against the source server
-BUNDLE=1 npm test                 # the same 63 checks against the bundle that ships
+npm test                          # 66 checks against the source server
+BUNDLE=1 npm test                 # the same 66 checks against the bundle that ships
 npm run test:codex                # real Codex CLI end to end (CODEX_E2E_MODEL=<slug> if your default model is rejected)
 ```
 

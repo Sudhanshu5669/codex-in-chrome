@@ -483,7 +483,7 @@ const INSTRUCTIONS = [
   'Record with pilot_record_start/pilot_record_stop. Downloads: click, then pilot_downloads wait=true. If the extension is not connected, tell the user to install the Codex in Chrome extension once (Chrome Web Store, or load the extension folder via chrome://extensions) and click its icon.',
 ].join('\n');
 
-const server = new McpServer({name: 'codex-in-chrome', version: '1.0.0'}, {instructions: INSTRUCTIONS});
+const server = new McpServer({name: 'codex-in-chrome', version: '1.0.1'}, {instructions: INSTRUCTIONS});
 
 server.registerTool(
   'pilot_start',

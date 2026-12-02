@@ -1,6 +1,6 @@
 # Maintainer handoff
 
-State of the project as of 2026-12-02 (version 1.0.0). Read this first; [PUBLISHING.md](PUBLISHING.md) is the release runbook.
+State of the project as of 2026-12-02 (version 1.0.1). Read this first; [PUBLISHING.md](PUBLISHING.md) is the release runbook.
 
 ## What this is
 
@@ -14,16 +14,16 @@ Codex --stdio MCP--> server/index.mjs --ws 127.0.0.1:38955--> extension/backgrou
 
 | Area | State |
 |---|---|
-| Source server + extension | Done. 63/63 checks pass (`npm test`) |
-| Shipped bundle `dist/server.mjs` | Done. 63/63 pass (`BUNDLE=1 npm test`) |
+| Source server + extension | Done. 66/66 checks pass (`npm test`) |
+| Shipped bundle `dist/server.mjs` | Done. 66/66 pass (`BUNDLE=1 npm test`) |
 | Real Codex CLI end to end | Passes (`npm run test:codex`, 7/7), against both source and bundle |
-| npm package (`npx codex-in-chrome ...`) | **Published**: 1.0.0, 2026-12-02. A clean install from the registry passes `check` and the installed server lists 25 tools (Windows only). The maintainer confirmed "open example.com" works from real Codex in their own Chrome |
+| npm package (`npx codex-in-chrome ...`) | **Published**: 1.0.0 on 2026-12-02. 1.0.1 fixes date and time inputs; `npm view codex-in-chrome version` shows what is live. For 1.0.0, a clean install from the registry passes `check` and the installed server lists 25 tools (Windows only). The maintainer confirmed "open example.com" works from real Codex in their own Chrome |
 | Codex plugin (`plugins/codex-in-chrome/`) | Installs from the public GitHub repo via `codex plugin marketplace add` + `codex plugin add`. The plugin's server starts from Codex's cache with 25 tools. **Not driven by a model** (no login in the scratch Codex home) |
 | Chrome Web Store | Assets ready (`docs/store/`). **Not submitted**: developer account pending. Users load the extension unpacked until then |
 
 ## Open items, in order
 
-1. **Web Store**: get the developer account, decide the name (trademark risk, see `docs/store/LISTING.md`), upload, **register the store-assigned ID** in `PINNED_EXTENSION_IDS` (`server/index.mjs`) and release 1.0.1. Until that is done a store install is refused by the server.
+1. **Web Store**: get the developer account, decide the name (trademark risk, see `docs/store/LISTING.md`), upload, **register the store-assigned ID** in `PINNED_EXTENSION_IDS` (`server/index.mjs`) and release a new version. Until that is done a store install is refused by the server.
 2. **Unverified, worth checking when convenient:**
    - Install and load-unpacked on macOS and Linux.
    - Whether Codex honours `tool_timeout_sec` overrides for plugin-bundled servers (`mcp.json` ignores it; `[plugins."codex-in-chrome@codex-in-chrome".mcp_servers.codex-in-chrome]` in `config.toml` parsed for approval mode but timeouts were not echoed).
