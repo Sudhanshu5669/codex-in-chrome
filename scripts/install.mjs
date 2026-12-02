@@ -111,12 +111,17 @@ function installPayload() {
     console.error(`${dist} is missing. This package is incomplete; reinstall it (npx codex-in-chrome@latest install).`);
     process.exit(1);
   }
+  // Only replace a folder this installer made: someone may have cloned or put files there.
+  if (fs.existsSync(INSTALL_DIR) && !fs.existsSync(MANAGED_MARK) && fs.readdirSync(INSTALL_DIR).length) {
+    console.error(`${INSTALL_DIR} already exists and was not created by this installer. Move or remove it and re-run.`);
+    process.exit(1);
+  }
   fs.rmSync(INSTALL_DIR, {recursive: true, force: true});
   fs.mkdirSync(path.join(INSTALL_DIR, 'server'), {recursive: true});
+  // Marked first, so a copy that fails halfway can still be replaced by the next run.
+  fs.writeFileSync(MANAGED_MARK, `${PKG.version || ''}\n`);
   fs.copyFileSync(dist, path.join(INSTALL_DIR, 'server', 'index.mjs'));
   for (const d of ['extension', 'skills']) fs.cpSync(path.join(ROOT, d), path.join(INSTALL_DIR, d), {recursive: true});
-  fs.writeFileSync(MANAGED_MARK, `${PKG.version || ''}
-`);
 }
 
 function linkSkill() {
@@ -260,7 +265,7 @@ console.log(`
 Done. Two one-time steps:
   1. Add the extension to Chrome: install "Codex in Chrome" from the Chrome Web Store (when listed), or
      open chrome://extensions, turn on Developer mode, click "Load unpacked" and pick:
-       ${EXTENSION_PATH}
+       ${EXTENSION_PATH}${process.platform === 'darwin' ? '\n     (In the folder picker, press Cmd+Shift+G and paste that path: macOS hides folders starting with a dot.)' : ''}
   2. Restart Codex (CLI session, IDE extension or desktop app) so it loads the new MCP server.
 The extension badge shows ON once Codex has connected. Verify any time with: ${FROM_REPO ? "node scripts/install.mjs --check" : "npx codex-in-chrome check"}
 `);

@@ -65,7 +65,7 @@ then open `/plugins` in Codex (or the desktop app's Plugins directory) and insta
 3. Dashboard → **New item** → upload the zip.
 4. Fill the listing from [`docs/store/LISTING.md`](store/LISTING.md): description, single purpose, permission justifications, privacy answers, the privacy-policy URL, screenshots from `docs/store/`, and the reviewer test instructions. Decide on the extension name first (see LISTING.md; "Codex" is OpenAI's trademark).
 5. **Submit for review.** The `debugger` and all-sites permissions get extra scrutiny, so review can take longer than usual and may bounce once. Reviewers will ask why the permissions are needed; the justifications in LISTING.md are written for that.
-6. If it's rejected, the fallback that always works is publishing the zip as a GitHub release and having users load it unpacked.
+6. If it's rejected, users keep loading the extension unpacked from the folder `npx codex-in-chrome install` prints. Don't hand out the store zip for that: it has no `key`, so Chrome gives it a different ID and the companion refuses it.
 
 ### After the store assigns the extension ID (important)
 

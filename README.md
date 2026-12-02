@@ -110,7 +110,7 @@ The installer refuses to run if `config.toml` already has a `[mcp_servers.codex-
 
 1. Open **`chrome://extensions`** in the Chrome you use every day.
 2. Turn on **Developer mode** (switch in the top-right corner).
-3. Click **Load unpacked** and select the extension folder that the installer printed (Option A: `~/.codex/codex-in-chrome/extension`; Option C: the `extension` folder of your clone).
+3. Click **Load unpacked** and select the extension folder that the installer printed (Option A: `~/.codex/codex-in-chrome/extension`; Option C: the `extension` folder of your clone). Option B prints nothing: use `~/.codex/plugins/cache/codex-in-chrome/codex-in-chrome/<version>/extension`. On macOS the folder picker hides `.codex`: press **Cmd+Shift+G** and paste the path.
 4. *Optional:* pin it via the puzzle-piece icon so you can see its badge.
 
 Only this extension is allowed to talk to the server: it is identified by its ID, which the manifest pins to `akiibfcidjlkfgjggmhaeclgpneejlmk` for unpacked installs. If you loaded an older unpacked copy of this extension before the ID was pinned, remove it and load the folder again; the server logs a one-line message explaining this when it refuses a connection.
